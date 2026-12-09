@@ -92,13 +92,3 @@ docker compose down
 ```
 
 `docker compose down -v` also removes the RabbitMQ data volume and queued messages. The included credentials are for local learning only; replace them and use secret management before any real deployment.
-
-## Screenshot evidence
-
-Capture these screenshots after starting the application. Save them under `screenshots/` using these filenames:
-
-- `01-rabbitmq-running-and-topology.png` — `docker compose ps` and RabbitMQ Management UI showing the exchanges, queues, and bindings.
-- `02-electronics-order-routing.png` — successful electronics API request/response plus Inventory and Analytics logs for the same order ID.
-- `03-clothing-inventory-only.png` — successful clothing order and Inventory log; show no Analytics handling for that order.
-- `04-invalid-order-dead-letter.png` — negative-quantity request, Inventory rejection, and Error Logger DLX message with its order ID.
-- `05-idempotent-duplicate-order.png` — submit the same `order_id` twice and show the duplicate skipped by consumers.
