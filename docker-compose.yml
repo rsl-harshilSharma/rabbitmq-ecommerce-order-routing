@@ -1,0 +1,69 @@
+services:
+  rabbitmq:
+    image: rabbitmq:4.1-management
+    container_name: ecommerce-rabbitmq
+    hostname: rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: app
+      RABBITMQ_DEFAULT_PASS: app-password
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+
+  api:
+    build: .
+    container_name: order-api
+    command: ["npm", "run", "start:api"]
+    environment:
+      AMQP_URL: amqp://app:app-password@rabbitmq:5672
+      PORT: 3000
+    ports:
+      - "3000:3000"
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    restart: unless-stopped
+
+  inventory:
+    build: .
+    container_name: inventory-service
+    command: ["npm", "run", "start:inventory"]
+    environment:
+      AMQP_URL: amqp://app:app-password@rabbitmq:5672
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    restart: unless-stopped
+
+  analytics:
+    build: .
+    container_name: analytics-service
+    command: ["npm", "run", "start:analytics"]
+    environment:
+      AMQP_URL: amqp://app:app-password@rabbitmq:5672
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    restart: unless-stopped
+
+  error-logger:
+    build: .
+    container_name: error-logger-service
+    command: ["npm", "run", "start:errors"]
+    environment:
+      AMQP_URL: amqp://app:app-password@rabbitmq:5672
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  rabbitmq-data:
